@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>HERMAR Operador — Checklist &amp; Seguridad</title>
+<meta name="description" content="App de operador HERMAR: checklist de unidad, alertas de ruta y botón SOS.">
+<meta name="theme-color" content="#16171B">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#16171B; --bg-elev:#1D1E23; --bg-elev2:#25262C; --border:#33343B;
+  --yellow:#FFC53D; --brand-yellow:#FFCC00; --brand-black:#111111;
+  --green:#4CAF6D; --red:#E5484D; --amber:#F5A623;
+  --text:#F2F2F0; --text-dim:#9A9BA3; --text-faint:#6B6C74;
+  --font-display:'Oswald',sans-serif; --font-body:'Inter',sans-serif; --font-mono:'JetBrains Mono',monospace;
+  --radius:14px; --radius-sm:9px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--font-body);
+  -webkit-font-smoothing:antialiased; overscroll-behavior-y:contain;}
+body{padding-bottom:110px;}
+h1,h2,h3,.display{font-family:var(--font-display); text-transform:uppercase; letter-spacing:.03em;}
+a{color:var(--yellow);}
+button{font-family:var(--font-body); cursor:pointer;}
+
+/* ---------- Header ---------- */
+header.top{
+  position:sticky; top:0; z-index:40; background:linear-gradient(180deg,#1a1b20,rgba(22,23,27,.92) 90%);
+  backdrop-filter:blur(8px); padding:14px 16px 12px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:12px;
+}
+header.top .logo-badge{
+  width:48px;height:48px;border-radius:10px;background:#fff;
+  display:flex;align-items:center;justify-content:center;border:2px solid var(--brand-yellow);
+  padding:5px; box-sizing:border-box;
+  user-select:none; touch-action:manipulation;
+}
+header.top .logo-badge img{ width:100%; height:100%; object-fit:contain; pointer-events:none; }
+header.top .title{flex:1;}
+header.top .title h1{font-size:16px;margin:0;color:var(--yellow);}
+header.top .title p{margin:1px 0 0;font-size:11px;color:var(--text-dim);}
+.conn-dot{width:9px;height:9px;border-radius:50%;background:var(--green); box-shadow:0 0 0 3px rgba(76,175,109,.15);}
+.conn-dot.off{background:var(--red); box-shadow:0 0 0 3px rgba(229,72,77,.15);}
+
+/* ---------- Tabs ---------- */
+nav.tabs{display:flex; gap:6px; padding:10px 12px; overflow-x:auto; position:sticky; top:68px; z-index:35;
+  background:var(--bg); border-bottom:1px solid var(--border);}
+nav.tabs button{flex:0 0 auto; background:var(--bg-elev); border:1px solid var(--border); color:var(--text-dim);
+  padding:9px 14px; border-radius:999px; font-size:12.5px; font-weight:600;}
+nav.tabs button.active{background:var(--yellow); color:#1a1500; border-color:var(--yellow);}
+
+main{padding:16px; max-width:640px; margin:0 auto;}
+.view{display:none;}
+.view.active{display:block; animation:fadein .18s ease;}
+@keyframes fadein{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:translateY(0)}}
+
+.card{background:var(--bg-elev); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:14px;}
+.card h2{font-size:14px; margin:0 0 12px; color:var(--yellow); display:flex; align-items:center; gap:8px;}
+.card h2 .n{background:var(--bg-elev2); color:var(--text-dim); font-family:var(--font-mono); font-size:11px;
+  border-radius:6px; padding:2px 7px;}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.field{margin-bottom:12px;}
+.field label{display:block; font-size:11.5px; color:var(--text-dim); margin-bottom:5px; font-weight:600; text-transform:uppercase; letter-spacing:.03em;}
+input,select,textarea{
+  width:100%; background:var(--bg-elev2); border:1px solid var(--border); color:var(--text);
+  padding:11px 12px; border-radius:var(--radius-sm); font-size:14.5px; font-family:var(--font-body);
+}
+input:focus,select:focus,textarea:focus{outline:none; border-color:var(--yellow);}
+textarea{resize:vertical; min-height:60px;}
+.hint{font-size:11px; color:var(--text-faint); margin-top:4px;}
+
+.badge{display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border-radius:999px; font-size:12px; font-weight:700;}
+.badge.green{background:rgba(76,175,109,.15); color:var(--green); border:1px solid rgba(76,175,109,.4);}
+.badge.amber{background:rgba(245,166,35,.15); color:var(--amber); border:1px solid rgba(245,166,35,.4);}
+.badge.red{background:rgba(229,72,77,.15); color:var(--red); border:1px solid rgba(229,72,77,.4);}
+.badge.gray{background:rgba(255,255,255,.06); color:var(--text-dim); border:1px solid var(--border);}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
+
+/* checklist items */
+.check-cat{margin-bottom:16px;}
+.check-cat > .cat-title{font-size:12px; font-weight:700; color:var(--text-dim); text-transform:uppercase;
+  letter-spacing:.04em; margin:0 0 8px; padding-bottom:6px; border-bottom:1px dashed var(--border); display:flex; justify-content:space-between;}
+.check-item{background:var(--bg-elev2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px; margin-bottom:8px;}
+.check-item .row{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.check-item .name{font-size:13.5px; font-weight:500;}
+.seg{display:flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; flex:0 0 auto;}
+.seg button{border:none; background:transparent; color:var(--text-dim); font-size:11px; font-weight:700; padding:7px 10px; border-right:1px solid var(--border);}
+.seg button:last-child{border-right:none;}
+.seg button.sel-ok{background:rgba(76,175,109,.18); color:var(--green);}
+.seg button.sel-bad{background:rgba(229,72,77,.18); color:var(--red);}
+.seg button.sel-na{background:rgba(255,255,255,.08); color:var(--text-dim);}
+.check-item textarea{margin-top:8px; display:none; font-size:13px;}
+.check-item.show-obs textarea{display:block;}
+
+.progress-bar{height:6px; border-radius:99px; background:var(--bg-elev2); overflow:hidden; margin-bottom:10px;}
+.progress-bar>div{height:100%; background:linear-gradient(90deg,var(--yellow),var(--amber)); transition:width .25s;}
+
+/* buttons */
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border:none; border-radius:var(--radius-sm);
+  padding:12px 18px; font-weight:700; font-size:14px; width:100%;}
+.btn-primary{background:var(--yellow); color:#1a1500;}
+.btn-outline{background:transparent; border:1px solid var(--border); color:var(--text);}
+.btn-ghost{background:var(--bg-elev2); color:var(--text-dim); border:1px solid var(--border);}
+.btn-green{background:var(--green); color:#06210f;}
+.btn-row{display:flex; gap:8px; margin-top:10px;}
+.btn-row .btn{width:auto; flex:1;}
+
+canvas#sigPad{width:100%; height:150px; background:#0f1013; border-radius:var(--radius-sm); border:1px dashed var(--border); touch-action:none;}
+
+/* history */
+.hist-item{background:var(--bg-elev2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; margin-bottom:8px;}
+.hist-item .hrow{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+.hist-item .htitle{font-weight:700; font-size:13.5px;}
+.hist-item .hmeta{font-size:11.5px; color:var(--text-dim); margin-top:2px; font-family:var(--font-mono);}
+.empty{text-align:center; color:var(--text-faint); font-size:13px; padding:26px 10px;}
+
+/* floating buttons */
+.fab-stack{position:fixed; right:16px; bottom:22px; z-index:60; display:flex; flex-direction:column; gap:14px; align-items:flex-end;}
+.fab{width:60px;height:60px;border-radius:50%; border:none; display:flex; align-items:center; justify-content:center; font-size:26px;
+  box-shadow:0 6px 20px rgba(0,0,0,.45); position:relative;}
+.fab-alert{background:var(--amber); color:#241900;}
+.fab-sos{background:var(--red); color:#2a0708; width:70px; height:70px; font-size:30px;}
+.fab-sos::before{content:''; position:absolute; inset:-6px; border-radius:50%; border:2px solid var(--red); opacity:.6; animation:pulse-ring 1.6s ease-out infinite;}
+@keyframes pulse-ring{0%{transform:scale(.85); opacity:.7;} 100%{transform:scale(1.5); opacity:0;}}
+
+/* modals */
+.overlay{position:fixed; inset:0; background:rgba(6,6,8,.72); backdrop-filter:blur(3px); display:none; align-items:flex-end; justify-content:center; z-index:100;}
+.overlay.show{display:flex;}
+.sheet{background:var(--bg-elev); width:100%; max-width:640px; border-radius:20px 20px 0 0; padding:20px 18px 26px;
+  max-height:88vh; overflow-y:auto; border:1px solid var(--border); border-bottom:none; animation:slideup .22s ease;}
+@keyframes slideup{from{transform:translateY(30px); opacity:0;} to{transform:translateY(0); opacity:1;}}
+.sheet-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
+.sheet-head h2{margin:0; font-size:16px;}
+.sheet-head .x{background:var(--bg-elev2); border:1px solid var(--border); color:var(--text-dim); width:32px; height:32px; border-radius:50%; font-size:16px;}
+.sheet.sos-sheet{border-top:3px solid var(--red);}
+.type-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;}
+.type-grid button{background:var(--bg-elev2); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text);
+  padding:14px 8px; font-size:12.5px; font-weight:600; text-align:center;}
+.type-grid button.sel{border-color:var(--yellow); background:rgba(255,197,61,.12); color:var(--yellow);}
+.type-grid button.sel.sos{border-color:var(--red); background:rgba(229,72,77,.14); color:var(--red);}
+.geo-box{background:var(--bg-elev2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px; font-size:12.5px; font-family:var(--font-mono); color:var(--text-dim); margin-bottom:12px;}
+
+/* toast */
+#toast-wrap{position:fixed; top:14px; left:0; right:0; z-index:200; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none;}
+.toast{background:var(--bg-elev2); border:1px solid var(--border); color:var(--text); padding:10px 16px; border-radius:999px;
+  font-size:12.5px; font-weight:600; box-shadow:0 6px 18px rgba(0,0,0,.35); opacity:0; transform:translateY(-8px); transition:all .25s;}
+.toast.show{opacity:1; transform:translateY(0);}
+.toast.ok{border-color:rgba(76,175,109,.5); color:var(--green);}
+.toast.err{border-color:rgba(229,72,77,.5); color:var(--red);}
+
+/* salida popup */
+#salidaOverlay .mascota-wrap{display:flex; justify-content:center; margin:6px 0 10px;}
+#salidaOverlay .mascota-wrap img{width:120px; animation:mascotBounce 1.4s ease-in-out infinite;}
+@keyframes mascotBounce{0%,100%{transform:translateY(0) rotate(-3deg);} 50%{transform:translateY(-10px) rotate(3deg);}}
+.salida-center{text-align:center;}
+.salida-center h2{color:var(--green); font-size:20px; margin:4px 0 2px;}
+.salida-center p{color:var(--text-dim); font-size:13px; margin:0;}
+.salida-details{background:var(--bg-elev2); border-radius:var(--radius-sm); padding:12px; margin:16px 0; text-align:left; font-size:13px; line-height:1.7;}
+.salida-details b{color:var(--yellow);}
+
+/* silent flash */
+#silentFlash{position:fixed; inset:0; background:#000; opacity:0; pointer-events:none; z-index:9999; transition:opacity .18s;}
+#silentFlash.flash{opacity:.35;}
+
+.footer-note{text-align:center; font-size:10.5px; color:var(--text-faint); margin-top:20px; line-height:1.6;}
+
+/* Autocompletado de direcciones de Google Maps (gmp-place-autocomplete), tematizado en oscuro */
+gmp-place-autocomplete{
+  width: 100%;
+  color-scheme: dark;
+  --gmp-mat-color-surface: var(--bg-elev2);
+  --gmp-mat-color-on-surface: var(--text);
+  --gmp-mat-color-on-surface-variant: var(--text-dim);
+  --gmp-mat-color-outline-decorative: var(--border);
+  --gmp-mat-color-primary: var(--yellow);
+  --gmp-mat-font-family: 'Inter', sans-serif;
+}
+</style>
+</head>
+<body>
+
+<div id="silentFlash"></div>
+<div id="toast-wrap"></div>
+
+<header class="top">
+  <div class="logo-badge" id="logoBadge" title="Mantén presionado 3s para SOS silencioso"><img src="assets/logo-hermar.png" alt="HERMAR"></div>
+  <div class="title">
+    <h1>HERMAR Operador</h1>
+    <p id="userLine">Transportación y Logística — Carga especializada</p>
+  </div>
+  <span class="conn-dot" id="connDot" title="Estado del servidor"></span>
+</header>
+
+<nav class="tabs">
+  <button class="active" data-view="checklist">📋 Checklist</button>
+  <button data-view="historial">🗂️ Historial</button>
+  <button data-view="alertas-hist">📡 Alertas enviadas</button>
+  <button data-view="ajustes">⚙️ Ajustes</button>
+</nav>
+
+<main>
+
+  <!-- ============= VIEW: CHECKLIST ============= -->
+  <section class="view active" id="view-checklist">
+
+    <div class="card" id="editBanner" style="display:none; border-color:var(--amber); background:rgba(245,166,35,.08);">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <span id="editBannerText" style="font-size:12.5px; color:var(--amber); font-weight:600;"></span>
+        <button class="btn btn-ghost" id="btnCancelarEdicion" style="width:auto;flex:0 0 auto;">Cancelar</button>
+      </div>
+    </div>
+
+    <div class="card" id="checkinCard" style="border-color:var(--yellow);">
+      <h2>🕒 Check-in de seguridad del viaje <span class="n" id="checkinStatusBadge">Inactivo</span></h2>
+      <div class="grid2">
+        <div class="field"><label>Confirmar cada</label>
+          <select id="checkin_intervalo">
+            <option value="60">1 hora</option>
+            <option value="120" selected>2 horas</option>
+            <option value="180">3 horas</option>
+            <option value="240">4 horas</option>
+          </select>
+        </div>
+        <div class="field"><label>Próxima confirmación</label>
+          <input type="text" id="checkin_proxima" readonly value="—">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnCheckinActivar">▶️ Activar monitoreo</button>
+        <button class="btn btn-green" id="btnCheckinConfirmar" style="display:none;">✅ Confirmar que estoy bien</button>
+        <button class="btn btn-outline" id="btnCheckinDetener" style="display:none;">⏹️ Detener</button>
+      </div>
+      <p class="hint">Si no confirmas dentro de los 15 minutos después de la hora programada, se manda una alerta automática a despacho — útil si algo pasa y no alcanzas a presionar el SOS.</p>
+    </div>
+
+    <div class="card">
+      <h2>Datos de la unidad</h2>
+      <div class="grid2">
+        <div class="field"><label>Fecha</label><input type="date" id="f_fecha"></div>
+        <div class="field"><label>Momento de revisión</label>
+          <select id="f_momento">
+            <option value="Salida / pre-viaje">Salida / pre-viaje</option>
+            <option value="Regreso / post-viaje">Regreso / post-viaje</option>
+            <option value="Revisión de rutina">Revisión de rutina</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Operador</label>
+          <select id="f_operador"></select>
+        </div>
+        <div class="field"><label>Unidad</label>
+          <select id="f_unidad"></select>
+        </div>
+      </div>
+      <div class="field" id="wrap_operador_externo" style="display:none;">
+        <label>Nombre del operador externo</label>
+        <input type="text" id="f_operador_externo" placeholder="Nombre completo">
+      </div>
+      <div class="field" id="field_placas_normal"><label>Placas</label><input type="text" id="f_placas" readonly></div>
+      <div class="grid2" id="wrap_unidad_rentada" style="display:none;">
+        <div class="field"><label>Unidad rentada (descripción)</label><input type="text" id="f_unidad_rentada_nombre" placeholder="Ej. Torton — Transportes Fulano"></div>
+        <div class="field"><label>Placas de la unidad rentada</label><input type="text" id="f_unidad_rentada_placas" placeholder="Placas"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Kilometraje</label><input type="number" id="f_km" placeholder="Ej. 128500"></div>
+        <div class="field"><label>Nivel de combustible</label>
+          <select id="f_combustible">
+            <option>Lleno</option><option>3/4</option><option>1/2</option><option>1/4</option><option>Reserva</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Folio de viaje (opcional)</label><input type="text" id="f_folio" placeholder="Ej. HRM-4821"></div>
+    </div>
+
+    <div class="card">
+      <h2>Vencimiento de póliza de seguro</h2>
+      <div class="field"><label>Fecha de vencimiento</label><input type="date" id="f_poliza"></div>
+      <div id="polizaBadgeWrap"></div>
+      <p class="hint">Se guarda automáticamente por unidad — no necesitas volver a capturarla cada vez.</p>
+    </div>
+
+    <div class="card">
+      <h2>Inspección física y mecánica <span class="n" id="progLabel">0/59</span></h2>
+      <div class="progress-bar"><div id="progFill" style="width:0%"></div></div>
+      <div id="checklistCats"></div>
+    </div>
+
+    <div class="card">
+      <h2>Firma digital del operador</h2>
+      <canvas id="sigPad"></canvas>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btnClearSig">Borrar firma</button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="btnGuardarChecklist" style="margin-bottom:10px;">💾 Guardar y enviar checklist</button>
+    <button class="btn btn-outline" id="btnLimpiarForm">Limpiar formulario</button>
+
+  </section>
+
+  <!-- ============= VIEW: HISTORIAL ============= -->
+  <section class="view" id="view-historial">
+    <div class="card">
+      <h2>Historial local de checklists</h2>
+      <div id="histList"></div>
+    </div>
+  </section>
+
+  <!-- ============= VIEW: ALERTAS HIST ============= -->
+  <section class="view" id="view-alertas-hist">
+    <div class="card">
+      <h2>Alertas de ruta reportadas</h2>
+      <div id="alertHistList"></div>
+    </div>
+  </section>
+
+  <!-- ============= VIEW: AJUSTES ============= -->
+  <section class="view" id="view-ajustes">
+    <div class="card">
+      <h2>Servidor / WhatsApp</h2>
+      <div class="field"><label>URL del servidor HERMAR</label>
+        <input type="text" id="cfg_server" placeholder="https://tu-servidor.onrender.com">
+      </div>
+      <div class="field"><label>WhatsApp de despacho (con lada, sin +)</label>
+        <input type="text" id="cfg_despacho_wa" placeholder="5218100000000">
+      </div>
+      <button class="btn btn-primary" id="btnSaveCfg">Guardar configuración</button>
+      <p class="hint">Esta URL conecta el checklist, las alertas y el botón SOS con <code>server/</code>. Pídesela a tu administrador de sistemas.</p>
+    </div>
+    <div class="card">
+      <h2>Mi contacto de emergencia personal</h2>
+      <div class="field"><label>WhatsApp de un familiar o contacto de confianza (con lada, sin +)</label>
+        <input type="text" id="cfg_contacto_personal" placeholder="5218100000000">
+      </div>
+      <button class="btn btn-primary" id="btnSaveContacto">Guardar contacto</button>
+      <p class="hint">Si lo configuras, en el modal de SOS aparecerá un botón para avisarle también a esta persona por WhatsApp — además de despacho.</p>
+    </div>
+    <div class="card">
+      <h2>Autocompletado de ubicación (Google Maps)</h2>
+      <div class="field"><label>Google Maps API Key</label>
+        <input type="text" id="cfg_gmaps_key" placeholder="AIza...">
+      </div>
+      <button class="btn btn-primary" id="btnSaveGmapsKey">Guardar API Key</button>
+      <p class="hint">Con esto, el campo de "Ubicación" al reportar una alerta reconoce direcciones reales de Google Maps en vez de tener que escribirlas. Necesitas una API Key propia de Google Cloud con la Places API habilitada. Sin esta llave, el campo sigue funcionando como texto libre.</p>
+    </div>
+    <div class="card">
+      <h2>Operadores y unidades</h2>
+      <div class="field"><label>Agregar operador</label>
+        <div class="btn-row"><input type="text" id="newOperador" placeholder="Nombre completo"><button class="btn btn-ghost" id="btnAddOperador" style="width:auto;">+</button></div>
+      </div>
+      <div class="field"><label>Agregar unidad (formato: Unidad / Placas)</label>
+        <div class="btn-row"><input type="text" id="newUnidad" placeholder="Ej. Unidad 12 / NL-45-AB"><button class="btn btn-ghost" id="btnAddUnidad" style="width:auto;">+</button></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="fab-stack">
+  <button class="fab fab-alert" id="btnAlerta" title="Reportar alerta de ruta">🚨</button>
+  <button class="fab fab-sos" id="btnSOS" title="Emergencia SOS">🆘</button>
+</div>
+
+<!-- ============ MODAL: ALERTA DE RUTA ============ -->
+<div class="overlay" id="alertaOverlay">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="alertaModalTitle">🚨 Reportar alerta de ruta</h2><button class="x" data-close="alertaOverlay">✕</button></div>
+    <div class="geo-box" id="retenesRecientesBox" style="display:none; border-color:var(--amber);">
+      <b style="color:var(--amber);">🛑 Reportes recientes de otros operadores (24h)</b>
+      <div id="retenesRecientesList" style="margin-top:6px;"></div>
+    </div>
+    <label style="font-size:11.5px;color:var(--text-dim);font-weight:600;text-transform:uppercase;">Tipo de alerta</label>
+    <div class="type-grid" id="alertaTypeGrid">
+      <button data-v="Retén">🛑 Retén</button>
+      <button data-v="Tráfico pesado">🚗 Tráfico pesado</button>
+      <button data-v="Accidente">💥 Accidente</button>
+      <button data-v="Cierre de vía">🚧 Cierre de vía</button>
+      <button data-v="Clima">🌧️ Clima</button>
+      <button data-v="Otro">❓ Otro</button>
+    </div>
+    <div class="field"><label>¿Quién reporta?</label>
+      <select id="al_quien"></select>
+    </div>
+    <div class="field" id="wrap_al_quien_externo" style="display:none;">
+      <label>Nombre del operador externo</label>
+      <input type="text" id="al_quien_externo" placeholder="Nombre completo">
+    </div>
+    <div class="field"><label>Ubicación</label>
+      <div class="btn-row">
+        <input type="text" id="al_ubicacion" placeholder="Toca 'Usar mi ubicación' o escribe una referencia">
+        <div id="al_ubicacion_gmp" style="display:none; flex:1;"></div>
+        <button class="btn btn-ghost" id="btnUsarUbicacionAlerta" style="width:auto;">📍</button>
+      </div>
+      <p class="hint" id="gmapsHintAlerta" style="display:none;">Empieza a escribir y elige la dirección de la lista de Google Maps.</p>
+      <div class="geo-box" id="al_geo_box">Sin ubicación GPS capturada.</div>
+    </div>
+    <div class="field"><label>Nota (opcional)</label><textarea id="al_nota" placeholder="Detalles adicionales..."></textarea></div>
+    <button class="btn btn-primary" id="btnEnviarAlerta">Enviar alerta</button>
+  </div>
+</div>
+
+<!-- ============ MODAL: SOS ============ -->
+<div class="overlay" id="sosOverlay">
+  <div class="sheet sos-sheet">
+    <div class="sheet-head"><h2 style="color:var(--red);">🆘 Emergencia SOS</h2><button class="x" data-close="sosOverlay">✕</button></div>
+    <label style="font-size:11.5px;color:var(--text-dim);font-weight:600;text-transform:uppercase;">Tipo de emergencia</label>
+    <div class="type-grid" id="sosTypeGrid">
+      <button data-v="Asalto / robo">🔴 Asalto / robo</button>
+      <button data-v="Accidente">💥 Accidente</button>
+      <button data-v="Emergencia médica">🚑 Emergencia médica</button>
+      <button data-v="Otro">❓ Otro</button>
+    </div>
+    <div class="geo-box" id="sos_geo_box">Capturando tu ubicación GPS...</div>
+    <div class="field"><label>Nota (opcional)</label><textarea id="sos_nota" placeholder="Cualquier detalle que ayude a despacho..."></textarea></div>
+    <button class="btn" style="background:var(--red); color:#fff;" id="btnEnviarSOS">🆘 Enviar SOS ahora</button>
+    <p class="hint" style="text-align:center; margin:10px 0 4px;">El SOS ya notifica automáticamente al servidor. También puedes mandarlo por WhatsApp:</p>
+    <div class="btn-row">
+      <button class="btn btn-green" id="btnSOSWaDespacho" style="width:auto;flex:1;">📲 WhatsApp a despacho</button>
+      <button class="btn btn-outline" id="btnSOSWaOtro" style="width:auto;flex:1;">💬 WhatsApp a otro contacto</button>
+    </div>
+    <div class="btn-row" id="wrap_sos_contacto_personal" style="display:none;">
+      <button class="btn btn-outline" id="btnSOSWaContacto" style="width:auto;flex:1;">👪 Avisar a mi contacto de emergencia</button>
+    </div>
+    <p class="hint" style="text-align:center; margin-top:10px;">También puedes mantener presionado el logo de HERMAR 3 segundos para un SOS silencioso, sin abrir ningún menú.</p>
+  </div>
+</div>
+
+<!-- ============ MODAL: POPUP DE SALIDA ============ -->
+<div class="overlay" id="salidaOverlay">
+  <div class="sheet salida-center">
+    <div class="mascota-wrap"><img src="assets/mascota.svg" alt="Mascota HERMAR"></div>
+    <h2>¡Buen viaje!</h2>
+    <p>Tu checklist de salida quedó registrado y despacho ya fue notificado.</p>
+    <div class="salida-details" id="salidaDetails"></div>
+    <button class="btn btn-primary" data-close="salidaOverlay">Entendido</button>
+  </div>
+</div>
+
+<!-- ============ MODAL: CHECK-IN DE SEGURIDAD ============ -->
+<div class="overlay" id="checkinOverlay">
+  <div class="sheet salida-center" style="border-top:3px solid var(--amber);">
+    <h2 style="color:var(--amber);">🕒 Check-in de seguridad</h2>
+    <p>Toca el botón para confirmar que todo va bien con tu viaje. Si no confirmas en los próximos 15 minutos, se avisará automáticamente a despacho.</p>
+    <button class="btn btn-green btn-block" id="btnCheckinConfirmarModal" style="margin-top:14px;">✅ Sí, todo bien</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   HERMAR OPERADOR — app.js embebido
+   ============================================================ */
+'use strict';
+
+/* ---------- Config / storage keys ---------- */
+const LS = {
+  cfgServer: 'hermar_cfg_server',
+  cfgWaDespacho: 'hermar_cfg_wa_despacho',
+  cfgContactoPersonal: 'hermar_cfg_contacto_personal',
+  operadores: 'hermar_operadores_v2',
+  unidades: 'hermar_unidades_v2',
+  poliza: (u)=>'hermar_poliza_'+u,
+  histChecklist: 'hermar_hist_checklist',
+  histAlertas: 'hermar_hist_alertas',
+  checkin: 'hermar_checkin_v1',
+  cfgGmapsKey: 'hermar_cfg_gmaps_key',
+};
+
+function getServerUrl(){ return (localStorage.getItem(LS.cfgServer)||'').replace(/\/$/,''); }
+function getWaDespacho(){ return localStorage.getItem(LS.cfgWaDespacho) || ''; }
+function getContactoPersonal(){ return localStorage.getItem(LS.cfgContactoPersonal) || ''; }
+function getGmapsKey(){ return localStorage.getItem(LS.cfgGmapsKey) || ''; }
+
+/* ---------- Seed data ---------- */
+function seed(key, def){
+  if(!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(def));
+  return JSON.parse(localStorage.getItem(key));
+}
+let OPERADORES = seed(LS.operadores, ['Miguel Campero','Victor Morales','Aaron Lopez','Christian Padilla','Brandon Campero','Carlos Venegas']);
+let UNIDADES = seed(LS.unidades, [
+  {u:'01 · Ram 4000', p:'06BF3P'},
+  {u:'02 · S10 Gris', p:'PR2038B'},
+  {u:'03 · S10 Blanca', p:'RA-700-1B'},
+  {u:'04 · Saveiro', p:'PU-1715-B'},
+  {u:'05 · Partner', p:'RK-8846-B'},
+  {u:'06 · Tornado', p:'PJ-0295-B'},
+]);
+
+/* ---------- Toast ---------- */
+function toast(msg, kind){
+  const wrap = document.getElementById('toast-wrap');
+  const el = document.createElement('div');
+  el.className = 'toast' + (kind?(' '+kind):'');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  requestAnimationFrame(()=>el.classList.add('show'));
+  setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=>el.remove(),300); }, 3200);
+}
+
+/* ---------- Tabs ---------- */
+function switchTab(viewName){
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.view===viewName));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+viewName).classList.add('active');
+  if(viewName === 'historial') renderHistorial();
+  if(viewName === 'alertas-hist') renderAlertHist();
+}
+document.querySelectorAll('nav.tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=> switchTab(btn.dataset.view));
+});
+
+/* ---------- Overlays ---------- */
+function openOverlay(id){ document.getElementById(id).classList.add('show'); }
+function closeOverlay(id){ document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('[data-close]').forEach(el=>{
+  el.addEventListener('click', ()=>closeOverlay(el.dataset.close));
+});
+document.querySelectorAll('.overlay').forEach(ov=>{
+  ov.addEventListener('click', (e)=>{ if(e.target === ov) closeOverlay(ov.id); });
+});
+
+/* ---------- Selectors: operador / unidad ---------- */
+function fillSelectors(){
+  const selOp = document.getElementById('f_operador');
+  selOp.innerHTML = OPERADORES.map(o=>`<option value="${o}">${o}</option>`).join('')
+    + `<option value="__externo__">➕ Externo (escribir nombre)</option>`;
+  const selUn = document.getElementById('f_unidad');
+  selUn.innerHTML = UNIDADES.map(u=>`<option value="${u.u}">${u.u}</option>`).join('')
+    + `<option value="__rentada__">🔁 Rentada (escribir unidad y placas)</option>`;
+  updatePlacas();
+  loadPolizaForUnidad();
+  toggleOperadorExterno();
+  toggleUnidadRentada();
+}
+function updatePlacas(){
+  const uName = document.getElementById('f_unidad').value;
+  const found = UNIDADES.find(x=>x.u === uName);
+  document.getElementById('f_placas').value = found ? found.p : '';
+}
+function toggleOperadorExterno(){
+  const isExterno = document.getElementById('f_operador').value === '__externo__';
+  document.getElementById('wrap_operador_externo').style.display = isExterno ? '' : 'none';
+}
+function toggleUnidadRentada(){
+  const isRentada = document.getElementById('f_unidad').value === '__rentada__';
+  document.getElementById('field_placas_normal').style.display = isRentada ? 'none' : '';
+  document.getElementById('wrap_unidad_rentada').style.display = isRentada ? '' : 'none';
+}
+// Devuelve el nombre del operador a usar (el del select, o el escrito a mano si es externo)
+function getOperadorActual(){
+  const sel = document.getElementById('f_operador').value;
+  if(sel === '__externo__') return document.getElementById('f_operador_externo').value.trim();
+  return sel;
+}
+// Devuelve el nombre de unidad a usar (la del select, o la escrita a mano si es rentada)
+function getUnidadActual(){
+  const sel = document.getElementById('f_unidad').value;
+  if(sel === '__rentada__') return document.getElementById('f_unidad_rentada_nombre').value.trim();
+  return sel;
+}
+// Devuelve las placas a usar (las de catálogo, o las escritas a mano si es rentada)
+function getPlacasActual(){
+  const sel = document.getElementById('f_unidad').value;
+  if(sel === '__rentada__') return document.getElementById('f_unidad_rentada_placas').value.trim();
+  return document.getElementById('f_placas').value;
+}
+document.getElementById('f_operador').addEventListener('change', toggleOperadorExterno);
+document.getElementById('f_unidad').addEventListener('change', ()=>{ updatePlacas(); loadPolizaForUnidad(); toggleUnidadRentada(); });
+document.getElementById('f_unidad_rentada_nombre').addEventListener('input', loadPolizaForUnidad);
+
+/* ---------- Póliza badge ---------- */
+function computePolizaBadge(dateStr){
+  if(!dateStr) return {cls:'gray', txt:'Sin fecha capturada'};
+  const today = new Date(); today.setHours(0,0,0,0);
+  const target = new Date(dateStr+'T00:00:00');
+  const days = Math.round((target - today) / 86400000);
+  if(days < 0) return {cls:'red', txt:`Vencida hace ${Math.abs(days)} día(s)`};
+  if(days <= 7) return {cls:'red', txt:`Vence en ${days} día(s)`};
+  if(days <= 30) return {cls:'amber', txt:`Vence en ${days} día(s)`};
+  return {cls:'green', txt:`Vigente — faltan ${days} día(s)`};
+}
+function renderPolizaBadge(){
+  const val = document.getElementById('f_poliza').value;
+  const b = computePolizaBadge(val);
+  document.getElementById('polizaBadgeWrap').innerHTML =
+    `<span class="badge ${b.cls}"><span class="dot"></span>${b.txt}</span>`;
+}
+document.getElementById('f_poliza').addEventListener('change', ()=>{
+  renderPolizaBadge();
+  const uName = getUnidadActual();
+  if(uName){
+    localStorage.setItem(LS.poliza(uName), document.getElementById('f_poliza').value);
+    // notifica al servidor para el panel de pólizas de despacho
+    postJSON('/api/unidades/poliza', {unidad: uName, vencimiento: document.getElementById('f_poliza').value}).catch(()=>{});
+  }
+});
+function loadPolizaForUnidad(){
+  const uName = getUnidadActual();
+  const stored = uName ? localStorage.getItem(LS.poliza(uName)) : null;
+  document.getElementById('f_poliza').value = stored || '';
+  renderPolizaBadge();
+}
+
+/* ---------- Checklist de 59 puntos ---------- */
+const CHECKLIST = [
+  {cat:'Exterior y carrocería', items:['Carrocería / pintura','Parabrisas','Espejos laterales','Espejo central','Puertas y chapas','Defensas','Placas delanteras y traseras','Limpiaparabrisas']},
+  {cat:'Luces', items:['Faros delanteros','Luces altas','Direccionales delanteras','Direccionales traseras','Luces de freno','Luces de reversa','Luces laterales / gálibo','Luz de placa']},
+  {cat:'Neumáticos y rines', items:['Llanta delantera izquierda','Llanta delantera derecha','Llantas traseras (juego)','Llanta de refacción','Presión de aire','Rines / birlos']},
+  {cat:'Frenos y suspensión', items:['Freno de servicio','Freno de motor','Freno de estacionamiento','Suspensión delantera','Suspensión trasera']},
+  {cat:'Motor y fluidos', items:['Nivel de aceite de motor','Nivel de refrigerante','Nivel de líquido de frenos','Nivel de líquido de dirección hidráulica','Fugas visibles','Bandas / correas','Filtro de aire','Batería y terminales']},
+  {cat:'Sistema eléctrico y cabina', items:['Tablero e indicadores','Bocina / claxon','Cinturón de seguridad','Aire acondicionado / calefacción','Radio / comunicación','Extintor']},
+  {cat:'Documentos y seguridad de carga', items:['Tarjeta de circulación','Licencia federal vigente','Póliza de seguro vigente','Carta porte / CFDI','Permiso SCT','Amarre y sujeción de carga','Lonas / toldos en buen estado','Kit de emergencia (triángulos, cuñas)']},
+  {cat:'Quinta rueda / acoplamiento', items:['Quinta rueda / kingpin','Mangueras de aire','Conexiones eléctricas del remolque','Patas de apoyo','Candado de seguridad']},
+  {cat:'Extras de seguridad HERMAR', items:['GPS / rastreo satelital funcionando','Botón SOS probado','Comunicación con despacho','Ruta y horario confirmados con despacho','Estado de alerta / condición del operador (fatiga)']},
+];
+let checklistState = {}; // id -> {estado, obs}
+function ckId(cat, item){ return (cat+'|'+item).replace(/\s+/g,'_'); }
+
+function renderChecklist(){
+  const wrap = document.getElementById('checklistCats');
+  wrap.innerHTML = '';
+  checklistState = {};
+  CHECKLIST.forEach(group=>{
+    const catDiv = document.createElement('div');
+    catDiv.className = 'check-cat';
+    catDiv.innerHTML = `<div class="cat-title"><span>${group.cat}</span><span>${group.items.length} pts</span></div>`;
+    group.items.forEach(item=>{
+      const id = ckId(group.cat, item);
+      checklistState[id] = {cat:group.cat, item, estado:null, obs:''};
+      const row = document.createElement('div');
+      row.className = 'check-item';
+      row.id = 'ci_'+id;
+      row.innerHTML = `
+        <div class="row">
+          <div class="name">${item}</div>
+          <div class="seg">
+            <button data-id="${id}" data-v="Bien">BIEN</button>
+            <button data-id="${id}" data-v="Malo">MALO</button>
+            <button data-id="${id}" data-v="N/A">N/A</button>
+          </div>
+        </div>
+        <textarea data-id="${id}" placeholder="Describe la falla encontrada..."></textarea>
+      `;
+      catDiv.appendChild(row);
+    });
+    wrap.appendChild(catDiv);
+  });
+  wrap.querySelectorAll('.seg button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const id = b.dataset.id, v = b.dataset.v;
+      checklistState[id].estado = v;
+      const row = document.getElementById('ci_'+id);
+      row.querySelectorAll('.seg button').forEach(x=>x.classList.remove('sel-ok','sel-bad','sel-na'));
+      if(v==='Bien') b.classList.add('sel-ok');
+      if(v==='Malo') b.classList.add('sel-bad');
+      if(v==='N/A') b.classList.add('sel-na');
+      row.classList.toggle('show-obs', v==='Malo');
+      updateProgress();
+    });
+  });
+  wrap.querySelectorAll('textarea').forEach(t=>{
+    t.addEventListener('input', ()=>{ checklistState[t.dataset.id].obs = t.value; });
+  });
+  updateProgress();
+}
+function updateProgress(){
+  const total = Object.keys(checklistState).length;
+  const done = Object.values(checklistState).filter(x=>x.estado).length;
+  document.getElementById('progLabel').textContent = `${done}/${total}`;
+  document.getElementById('progFill').style.width = (total? (done/total*100) : 0) + '%';
+}
+
+/* ---------- Firma digital (canvas) ---------- */
+const sigCanvas = document.getElementById('sigPad');
+const sigCtx = sigCanvas.getContext('2d');
+let sigDrawing = false, sigHasContent = false;
+function resizeSigCanvas(){
+  const rect = sigCanvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  sigCanvas.width = rect.width * ratio;
+  sigCanvas.height = rect.height * ratio;
+  sigCtx.scale(ratio, ratio);
+  sigCtx.strokeStyle = '#FFC53D';
+  sigCtx.lineWidth = 2.4;
+  sigCtx.lineCap = 'round';
+  sigCtx.lineJoin = 'round';
+}
+window.addEventListener('resize', resizeSigCanvas);
+function sigPos(e){
+  const rect = sigCanvas.getBoundingClientRect();
+  const t = e.touches ? e.touches[0] : e;
+  return {x: t.clientX - rect.left, y: t.clientY - rect.top};
+}
+function sigStart(e){ e.preventDefault(); sigDrawing = true; const p = sigPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x,p.y); }
+function sigMove(e){ if(!sigDrawing) return; e.preventDefault(); const p = sigPos(e); sigCtx.lineTo(p.x,p.y); sigCtx.stroke(); sigHasContent = true; }
+function sigEnd(){ sigDrawing = false; }
+sigCanvas.addEventListener('mousedown', sigStart);
+sigCanvas.addEventListener('mousemove', sigMove);
+window.addEventListener('mouseup', sigEnd);
+sigCanvas.addEventListener('touchstart', sigStart, {passive:false});
+sigCanvas.addEventListener('touchmove', sigMove, {passive:false});
+sigCanvas.addEventListener('touchend', sigEnd);
+document.getElementById('btnClearSig').addEventListener('click', ()=>{
+  sigCtx.clearRect(0,0,sigCanvas.width,sigCanvas.height); sigHasContent = false;
+});
+
+/* ---------- Geolocalización ---------- */
+function getGeo(){
+  return new Promise((resolve)=>{
+    if(!navigator.geolocation){ resolve(null); return; }
+    navigator.geolocation.getCurrentPosition(
+      pos => resolve({lat: pos.coords.latitude, lng: pos.coords.longitude}),
+      () => resolve(null),
+      {enableHighAccuracy:true, timeout:8000}
+    );
+  });
+}
+
+/* ---------- Server helpers ---------- */
+async function postJSON(path, body){
+  const base = getServerUrl();
+  if(!base) throw new Error('no-server-configured');
+  const res = await fetch(base + path, {
+    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+  });
+  if(!res.ok) throw new Error('http-'+res.status);
+  return res.json().catch(()=>({}));
+}
+async function pingServer(){
+  const base = getServerUrl();
+  const dot = document.getElementById('connDot');
+  if(!base){ dot.classList.add('off'); return; }
+  try{
+    const res = await fetch(base + '/api/alertas', {method:'GET'});
+    dot.classList.toggle('off', !res.ok);
+  }catch(e){ dot.classList.add('off'); }
+}
+
+/* ---------- Guardar checklist ---------- */
+document.getElementById('btnGuardarChecklist').addEventListener('click', async ()=>{
+  const fecha = document.getElementById('f_fecha').value;
+  const momento = document.getElementById('f_momento').value;
+
+  if(document.getElementById('f_operador').value === '__externo__' && !document.getElementById('f_operador_externo').value.trim()){
+    toast('Escribe el nombre del operador externo', 'err'); return;
+  }
+  if(document.getElementById('f_unidad').value === '__rentada__' && !document.getElementById('f_unidad_rentada_nombre').value.trim()){
+    toast('Escribe los datos de la unidad rentada', 'err'); return;
+  }
+
+  const operador = getOperadorActual();
+  const unidad = getUnidadActual();
+  const placas = getPlacasActual();
+  const km = document.getElementById('f_km').value;
+  const combustible = document.getElementById('f_combustible').value;
+  const folio = document.getElementById('f_folio').value;
+  const poliza = document.getElementById('f_poliza').value;
+
+  if(!fecha){ toast('Captura la fecha de revisión', 'err'); return; }
+
+  const malos = Object.values(checklistState).filter(x=>x.estado === 'Malo');
+  const pendientes = Object.values(checklistState).filter(x=>!x.estado).length;
+
+  const record = {
+    id: editingChecklistId || ('ck_'+Date.now()),
+    fecha, momento, operador, unidad, placas, km, combustible, folio, poliza,
+    items: Object.values(checklistState),
+    malos: malos.length,
+    firmada: sigHasContent,
+    creado: new Date().toISOString(),
+  };
+
+  let hist = JSON.parse(localStorage.getItem(LS.histChecklist) || '[]');
+
+  if(editingChecklistId){
+    const idx = hist.findIndex(x=>x.id === editingChecklistId);
+    if(idx !== -1){
+      record.creado = hist[idx].creado;
+      record.editado = new Date().toISOString();
+      hist[idx] = record;
+    } else {
+      hist.unshift(record);
+    }
+    localStorage.setItem(LS.histChecklist, JSON.stringify(hist));
+    toast('Cambios guardados', 'ok');
+    editingChecklistId = null;
+    document.getElementById('btnGuardarChecklist').textContent = '💾 Guardar y enviar checklist';
+    hideEditBanner();
+    switchTab('historial');
+    return; // las ediciones no vuelven a notificar salida ni re-envían WhatsApp automáticamente
+  }
+
+  hist.unshift(record);
+  localStorage.setItem(LS.histChecklist, JSON.stringify(hist));
+
+  toast('Checklist guardado localmente', 'ok');
+
+  // Notifica al servidor (para disparar WhatsApp de "salida registrada" si aplica)
+  if(momento === 'Salida / pre-viaje'){
+    postJSON('/api/notificar-salida', {
+      operador, unidad, placas, origen: '', destino: '', hora: new Date().toLocaleTimeString('es-MX'), folio
+    }).then(()=> toast('Despacho notificado por WhatsApp', 'ok'))
+      .catch(()=> toast('No se pudo notificar al servidor (revisa Ajustes)', 'err'));
+
+    document.getElementById('salidaDetails').innerHTML = `
+      <div><b>Operador:</b> ${operador}</div>
+      <div><b>Unidad:</b> ${unidad} (${placas})</div>
+      <div><b>Folio:</b> ${folio || '—'}</div>
+      <div><b>Puntos con falla:</b> ${malos.length} / ${Object.keys(checklistState).length}</div>
+    `;
+    openOverlay('salidaOverlay');
+  }
+
+  // Botón manual para reenviar resumen por WhatsApp
+  const resumen = buildChecklistSummary(record);
+  const wa = getWaDespacho();
+  if(wa){
+    const link = `https://wa.me/${wa}?text=${encodeURIComponent(resumen)}`;
+    setTimeout(()=>{
+      if(confirm('¿Quieres reenviar el resumen por WhatsApp también?')) window.open(link, '_blank');
+    }, momento === 'Salida / pre-viaje' ? 600 : 100);
+  }
+});
+
+function buildChecklistSummary(r){
+  const malos = r.items.filter(i=>i.estado==='Malo');
+  let txt = `*HERMAR — Checklist de unidad*\n`;
+  txt += `Fecha: ${r.fecha}\nMomento: ${r.momento}\nOperador: ${r.operador}\nUnidad: ${r.unidad} (${r.placas})\n`;
+  txt += `Km: ${r.km || '—'} | Combustible: ${r.combustible}\nFolio: ${r.folio || '—'}\n`;
+  txt += `Póliza vence: ${r.poliza || '—'}\n\n`;
+  if(malos.length){
+    txt += `⚠️ Puntos con falla (${malos.length}):\n`;
+    malos.forEach(m=>{ txt += `- ${m.item}: ${m.obs || 'sin nota'}\n`; });
+  } else {
+    txt += `✅ Sin fallas reportadas.\n`;
+  }
+  txt += `\nFirmado digitalmente: ${r.firmada ? 'Sí' : 'No'}`;
+  return txt;
+}
+
+document.getElementById('btnLimpiarForm').addEventListener('click', ()=>{
+  if(!confirm('¿Limpiar todo el formulario actual?')) return;
+  document.getElementById('f_km').value = '';
+  document.getElementById('f_folio').value = '';
+  sigCtx.clearRect(0,0,sigCanvas.width,sigCanvas.height); sigHasContent = false;
+  renderChecklist();
+  if(editingChecklistId){
+    editingChecklistId = null;
+    document.getElementById('btnGuardarChecklist').textContent = '💾 Guardar y enviar checklist';
+    hideEditBanner();
+  }
+});
+
+/* ---------- Historial ---------- */
+function renderHistorial(){
+  const hist = JSON.parse(localStorage.getItem(LS.histChecklist) || '[]');
+  const wrap = document.getElementById('histList');
+  if(!hist.length){ wrap.innerHTML = '<div class="empty">Aún no hay checklists guardados.</div>'; return; }
+  wrap.innerHTML = hist.map(r=>{
+    const badge = r.malos > 0 ? `<span class="badge red">${r.malos} falla(s)</span>` : `<span class="badge green">Sin fallas</span>`;
+    return `<div class="hist-item">
+      <div class="hrow">
+        <div>
+          <div class="htitle">${r.unidad} — ${r.momento}</div>
+          <div class="hmeta">${r.fecha} · ${r.operador} · Folio ${r.folio || '—'}${r.editado ? ' · editado' : ''}</div>
+        </div>
+        ${badge}
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="reenviarWA('${r.id}')" style="width:auto;flex:1;">WhatsApp</button>
+        <button class="btn btn-ghost" onclick="imprimirChecklist('${r.id}')" style="width:auto;flex:1;">PDF</button>
+        <button class="btn btn-outline" onclick="editarChecklist('${r.id}')" style="width:auto;flex:1;">✏️ Editar</button>
+        <button class="btn btn-outline" onclick="borrarChecklist('${r.id}')" style="width:auto;flex:1;color:var(--red);border-color:rgba(229,72,77,.4);">🗑️ Borrar</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+window.reenviarWA = function(id){
+  const hist = JSON.parse(localStorage.getItem(LS.histChecklist) || '[]');
+  const r = hist.find(x=>x.id===id); if(!r) return;
+  const wa = getWaDespacho();
+  const txt = buildChecklistSummary(r);
+  if(wa){ window.open(`https://wa.me/${wa}?text=${encodeURIComponent(txt)}`, '_blank'); }
+  else { window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank'); }
+};
+window.imprimirChecklist = function(id){
+  const hist = JSON.parse(localStorage.getItem(LS.histChecklist) || '[]');
+  const r = hist.find(x=>x.id===id); if(!r) return;
+  const w = window.open('', '_blank');
+  const rows = r.items.map(i=>`<tr><td>${i.cat}</td><td>${i.item}</td><td>${i.estado||'—'}</td><td>${i.obs||''}</td></tr>`).join('');
+  w.document.write(`
+    <html><head><title>Checklist ${r.unidad} ${r.fecha}</title>
+    <style>body{font-family:sans-serif;padding:24px;} h1{color:#111;} table{width:100%;border-collapse:collapse;font-size:12px;}
+    td,th{border:1px solid #ccc;padding:6px;text-align:left;} th{background:#FFCC00;}</style></head><body>
+    <h1>HERMAR — Checklist de unidad</h1>
+    <p><b>Fecha:</b> ${r.fecha} &nbsp; <b>Momento:</b> ${r.momento} &nbsp; <b>Operador:</b> ${r.operador}</p>
+    <p><b>Unidad:</b> ${r.unidad} (${r.placas}) &nbsp; <b>Km:</b> ${r.km||'—'} &nbsp; <b>Folio:</b> ${r.folio||'—'}</p>
+    <p><b>Póliza vence:</b> ${r.poliza||'—'}</p>
+    <table><thead><tr><th>Categoría</th><th>Punto</th><th>Estado</th><th>Observación</th></tr></thead>
+    <tbody>${rows}</tbody></table>
+    <p style="margin-top:20px;"><b>Firmado digitalmente:</b> ${r.firmada?'Sí':'No'}</p>
+    </body></html>`);
+  w.document.close();
+  setTimeout(()=>w.print(), 400);
+};
+
+/* ---------- Editar / borrar checklist del historial ---------- */
+let editingChecklistId = null;
+function restoreChecklistState(items){
+  items.forEach(it=>{
+    const id = ckId(it.cat, it.item);
+    if(!checklistState[id]) return; // por si el catálogo de puntos cambió desde que se guardó
+    checklistState[id].estado = it.estado;
+    checklistState[id].obs = it.obs;
+    const row = document.getElementById('ci_'+id);
+    if(!row) return;
+    row.querySelectorAll('.seg button').forEach(b=>{
+      b.classList.remove('sel-ok','sel-bad','sel-na');
+      if(b.dataset.v === it.estado){
+        if(it.estado==='Bien') b.classList.add('sel-ok');
+        if(it.estado==='Malo') b.classList.add('sel-bad');
+        if(it.estado==='N/A') b.classList.add('sel-na');
+      }
+    });
+    row.classList.toggle('show-obs', it.estado==='Malo');
+    const ta = row.querySelector('textarea');
+    if(ta) ta.value = it.obs || '';
+  });
+  updateProgress();
+}
+function showEditBanner(kind, text){
+  document.getElementById('editBanner').style.display = '';
+  document.getElementById('editBanner').dataset.kind = kind;
+  document.getElementById('editBannerText').textContent = text;
+}
+function hideEditBanner(){ document.getElementById('editBanner').style.display = 'none'; }
+
+window.editarChecklist = function(id){
+  const hist = JSON.parse(localStorage.getItem(LS.histChecklist) || '[]');
+  const r = hist.find(x=>x.id===id); if(!r) return;
+  editingChecklistId = id;
+  switchTab('checklist');
+
+  document.getElementById('f_fecha').value = r.fecha;
+  document.getElementById('f_momento').value = r.momento;
+  document.getElementById('f_km').value = r.km || '';
+  document.getElementById('f_combustible').value = r.combustible || 'Lleno';
+  document.getElementById('f_folio').value = r.folio || '';
+
+  const opMatch = OPERADORES.includes(r.operador);
+  document.getElementById('f_operador').value = opMatch ? r.operador : '__externo__';
+  toggleOperadorExterno();
+  if(!opMatch) document.getElementById('f_operador_externo').value = r.operador;
+
+  const unMatch = UNIDADES.find(x=>x.u === r.unidad);
+  document.getElementById('f_unidad').value = unMatch ? r.unidad : '__rentada__';
+  toggleUnidadRentada();
+  if(unMatch){ updatePlacas(); }
+  else {
+    document.getElementById('f_unidad_rentada_nombre').value = r.unidad;
+    document.getElementById('f_unidad_rentada_placas').value = r.placas || '';
+  }
+  document.getElementById('f_poliza').value = r.poliza || '';
+  renderPolizaBadge();
+
+  renderChecklist();
+  restoreChecklistState(r.items || []);
+  sigCtx.clearRect(0,0,sigCanvas.width,sigCanvas.height);
+  sigHasContent = !!r.firmada;
+
+  document.getElementById('btnGuardarChecklist').textContent = '💾 Guardar cambios';
+  showEditBanner('checklist', `Editando checklist del ${r.fecha} — ${r.unidad}. La firma no se conserva visualmente; vuelve a firmar si es necesario.`);
+  toast('Editando checklist — corrige lo necesario y guarda', 'ok');
+};
+
+window.borrarChecklist = function(id){
+  if(!confirm('¿Seguro que quieres borrar este checklist? Esta acción no se puede deshacer.')) return;
+  let hist = JSON.parse(localStorage.getItem(LS.histChecklist) || '[]');
+  hist = hist.filter(x=>x.id !== id);
+  localStorage.setItem(LS.histChecklist, JSON.stringify(hist));
+  renderHistorial();
+  toast('Checklist borrado', 'ok');
+};
+
+document.getElementById('btnCancelarEdicion').addEventListener('click', ()=>{
+  const kind = document.getElementById('editBanner').dataset.kind;
+  hideEditBanner();
+  if(kind === 'checklist'){
+    editingChecklistId = null;
+    document.getElementById('btnGuardarChecklist').textContent = '💾 Guardar y enviar checklist';
+    document.getElementById('f_fecha').value = new Date().toISOString().slice(0,10);
+    document.getElementById('f_km').value = '';
+    document.getElementById('f_folio').value = '';
+    fillSelectors();
+    renderChecklist();
+    sigCtx.clearRect(0,0,sigCanvas.width,sigCanvas.height); sigHasContent = false;
+  }
+  toast('Edición cancelada', 'ok');
+});
+
+/* ---------- Alertas de ruta ---------- */
+let alertaTipo = null, alertaGeo = null, editingAlertaId = null;
+document.querySelectorAll('#alertaTypeGrid button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('#alertaTypeGrid button').forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel'); alertaTipo = b.dataset.v;
+  });
+});
+function fillAlQuienSelect(){
+  document.getElementById('al_quien').innerHTML = OPERADORES.map(o=>`<option value="${o}">${o}</option>`).join('')
+    + `<option value="__externo__">➕ Externo (escribir nombre)</option>`;
+}
+function toggleAlQuienExterno(){
+  const isExterno = document.getElementById('al_quien').value === '__externo__';
+  document.getElementById('wrap_al_quien_externo').style.display = isExterno ? '' : 'none';
+}
+function getQuienReporta(){
+  const sel = document.getElementById('al_quien').value;
+  if(sel === '__externo__') return document.getElementById('al_quien_externo').value.trim();
+  return sel;
+}
+document.getElementById('al_quien').addEventListener('change', toggleAlQuienExterno);
+
+document.getElementById('btnAlerta').addEventListener('click', ()=>{
+  editingAlertaId = null;
+  alertaTipo = null; alertaGeo = null;
+  document.querySelectorAll('#alertaTypeGrid button').forEach(x=>x.classList.remove('sel'));
+  fillAlQuienSelect();
+  const mainOperador = document.getElementById('f_operador').value;
+  const mainOperadorNombre = getOperadorActual();
+  document.getElementById('al_quien').value = OPERADORES.includes(mainOperadorNombre) ? mainOperadorNombre : '__externo__';
+  document.getElementById('al_quien_externo').value = OPERADORES.includes(mainOperadorNombre) ? '' : mainOperadorNombre;
+  toggleAlQuienExterno();
+  document.getElementById('al_ubicacion').value = '';
+  document.getElementById('al_nota').value = '';
+  document.getElementById('al_geo_box').textContent = 'Sin ubicación GPS capturada.';
+  document.getElementById('alertaModalTitle').textContent = '🚨 Reportar alerta de ruta';
+  document.getElementById('btnEnviarAlerta').textContent = 'Enviar alerta';
+  openOverlay('alertaOverlay');
+  cargarRetenesRecientes();
+  biasAlertaAutocompleteFromDevice();
+});
+document.getElementById('btnUsarUbicacionAlerta').addEventListener('click', async ()=>{
+  document.getElementById('al_geo_box').textContent = 'Obteniendo ubicación...';
+  const geo = await getGeo();
+  if(geo){
+    alertaGeo = geo;
+    document.getElementById('al_geo_box').textContent = `📍 ${geo.lat.toFixed(5)}, ${geo.lng.toFixed(5)}`;
+    cargarRetenesRecientes();
+    biasAlertaAutocomplete(geo);
+  } else {
+    document.getElementById('al_geo_box').textContent = 'No se pudo obtener la ubicación GPS.';
+  }
+});
+document.getElementById('btnEnviarAlerta').addEventListener('click', async ()=>{
+  if(!alertaTipo){ toast('Selecciona un tipo de alerta', 'err'); return; }
+  if(document.getElementById('al_quien').value === '__externo__' && !document.getElementById('al_quien_externo').value.trim()){
+    toast('Escribe el nombre de quién reporta', 'err'); return;
+  }
+
+  if(editingAlertaId){
+    let hist = JSON.parse(localStorage.getItem(LS.histAlertas) || '[]');
+    const idx = hist.findIndex(x=>x.id === editingAlertaId);
+    if(idx !== -1){
+      hist[idx] = {
+        ...hist[idx],
+        tipo: alertaTipo,
+        quien: getQuienReporta(),
+        ubicacion: document.getElementById('al_ubicacion').value,
+        geo: alertaGeo,
+        nota: document.getElementById('al_nota').value,
+        editado: new Date().toISOString(),
+      };
+      localStorage.setItem(LS.histAlertas, JSON.stringify(hist));
+    }
+    editingAlertaId = null;
+    closeOverlay('alertaOverlay');
+    toast('Cambios guardados', 'ok');
+    renderAlertHist();
+    return; // al editar solo se corrige el registro local, no se vuelve a notificar a despacho
+  }
+
+  const record = {
+    id: 'al_'+Date.now(),
+    tipo: alertaTipo,
+    quien: getQuienReporta(),
+    ubicacion: document.getElementById('al_ubicacion').value,
+    geo: alertaGeo,
+    nota: document.getElementById('al_nota').value,
+    fecha: new Date().toISOString(),
+  };
+  const hist = JSON.parse(localStorage.getItem(LS.histAlertas) || '[]');
+  hist.unshift(record);
+  localStorage.setItem(LS.histAlertas, JSON.stringify(hist));
+  closeOverlay('alertaOverlay');
+  toast('Alerta guardada', 'ok');
+
+  postJSON('/api/alertas', record).then(()=>toast('Alerta enviada a despacho','ok'))
+    .catch(()=>toast('No se pudo enviar al servidor (revisa Ajustes)','err'));
+
+  let txt = `*HERMAR — Alerta de ruta*\nTipo: ${record.tipo}\nReporta: ${record.quien}\nUbicación: ${record.ubicacion||'—'}`;
+  if(record.geo) txt += `\nGPS: https://maps.google.com/?q=${record.geo.lat},${record.geo.lng}`;
+  if(record.nota) txt += `\nNota: ${record.nota}`;
+  if(navigator.share){
+    navigator.share({title:'Alerta de ruta HERMAR', text: txt}).catch(()=>{});
+  } else {
+    const wa = getWaDespacho();
+    window.open(`https://wa.me/${wa}?text=${encodeURIComponent(txt)}`, '_blank');
+  }
+});
+
+window.editarAlerta = function(id){
+  const hist = JSON.parse(localStorage.getItem(LS.histAlertas) || '[]');
+  const r = hist.find(x=>x.id===id); if(!r) return;
+  editingAlertaId = id;
+  alertaGeo = r.geo || null;
+  document.querySelectorAll('#alertaTypeGrid button').forEach(b=>{
+    b.classList.toggle('sel', b.dataset.v === r.tipo);
+  });
+  alertaTipo = r.tipo;
+  fillAlQuienSelect();
+  document.getElementById('al_quien').value = OPERADORES.includes(r.quien) ? r.quien : '__externo__';
+  document.getElementById('al_quien_externo').value = OPERADORES.includes(r.quien) ? '' : (r.quien || '');
+  toggleAlQuienExterno();
+  document.getElementById('al_ubicacion').value = r.ubicacion || '';
+  document.getElementById('al_nota').value = r.nota || '';
+  document.getElementById('al_geo_box').textContent = r.geo ? `📍 ${r.geo.lat.toFixed(5)}, ${r.geo.lng.toFixed(5)}` : 'Sin ubicación GPS capturada.';
+  document.getElementById('alertaModalTitle').textContent = '✏️ Editar alerta de ruta';
+  document.getElementById('btnEnviarAlerta').textContent = '💾 Guardar cambios';
+  openOverlay('alertaOverlay');
+};
+
+window.borrarAlerta = function(id){
+  if(!confirm('¿Seguro que quieres borrar esta alerta? Esta acción no se puede deshacer.')) return;
+  let hist = JSON.parse(localStorage.getItem(LS.histAlertas) || '[]');
+  hist = hist.filter(x=>x.id !== id);
+  localStorage.setItem(LS.histAlertas, JSON.stringify(hist));
+  renderAlertHist();
+  toast('Alerta borrada', 'ok');
+};
+
+function renderAlertHist(){
+  const hist = JSON.parse(localStorage.getItem(LS.histAlertas) || '[]');
+  const wrap = document.getElementById('alertHistList');
+  if(!hist.length){ wrap.innerHTML = '<div class="empty">Sin alertas reportadas todavía.</div>'; return; }
+  wrap.innerHTML = hist.map(a=>`
+    <div class="hist-item">
+      <div class="hrow">
+        <div>
+          <div class="htitle">${a.tipo}</div>
+          <div class="hmeta">${new Date(a.fecha).toLocaleString('es-MX')} · ${a.quien||'—'}${a.editado ? ' · editada' : ''}</div>
+        </div>
+      </div>
+      ${a.nota ? `<p style="font-size:12.5px;color:var(--text-dim);margin:6px 0 0;">${a.nota}</p>` : ''}
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="editarAlerta('${a.id}')" style="width:auto;flex:1;">✏️ Editar</button>
+        <button class="btn btn-outline" onclick="borrarAlerta('${a.id}')" style="width:auto;flex:1;color:var(--red);border-color:rgba(229,72,77,.4);">🗑️ Borrar</button>
+      </div>
+    </div>`).join('');
+}
+
+/* ---------- Autocompletado de ubicación (Google Maps Places) ---------- */
+let gmapsAlertaEl = null;
+
+function loadGoogleMapsAutocomplete(){
+  const key = getGmapsKey();
+  if(!key) return;
+  if(window.google && window.google.maps){ initPlaceAutocompleteAlerta(); return; }
+  const script = document.createElement('script');
+  script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&libraries=places&v=beta&loading=async&language=es&region=MX`;
+  script.async = true;
+  script.onload = () => initPlaceAutocompleteAlerta();
+  script.onerror = () => toast('No se pudo cargar Google Maps — revisa la API Key en Ajustes', 'err');
+  document.head.appendChild(script);
+}
+
+async function initPlaceAutocompleteAlerta(){
+  try{
+    await google.maps.importLibrary('places');
+    const container = document.getElementById('al_ubicacion_gmp');
+    const plainInput = document.getElementById('al_ubicacion');
+    if(container.childElementCount) return; // ya inicializado
+
+    const el = document.createElement('gmp-place-autocomplete');
+    el.setAttribute('requested-region', 'MX');
+    el.setAttribute('requested-language', 'es');
+    el.setAttribute('included-region-codes', 'mx');
+    el.placeholder = plainInput.placeholder;
+
+    el.addEventListener('gmp-select', async (evt)=>{
+      try{
+        const place = evt.placePrediction.toPlace();
+        await place.fetchFields({ fields: ['formattedAddress', 'location', 'displayName'] });
+        plainInput.value = place.formattedAddress || place.displayName || '';
+        if(place.location){
+          alertaGeo = { lat: place.location.lat(), lng: place.location.lng() };
+          document.getElementById('al_geo_box').textContent = `📍 ${alertaGeo.lat.toFixed(5)}, ${alertaGeo.lng.toFixed(5)} (de la dirección seleccionada)`;
+          cargarRetenesRecientes();
+        }
+      }catch(err){
+        toast('No se pudieron obtener los detalles de esa dirección', 'err');
+      }
+    });
+    el.addEventListener('gmp-requesterror', ()=>{
+      toast('Google Maps rechazó la API Key — revisa que esté bien copiada y con la Places API habilitada', 'err');
+      container.style.display = 'none';
+      plainInput.style.display = '';
+      document.getElementById('gmapsHintAlerta').style.display = 'none';
+    });
+
+    container.appendChild(el);
+    container.style.display = '';
+    plainInput.style.display = 'none';
+    document.getElementById('gmapsHintAlerta').style.display = '';
+    gmapsAlertaEl = el;
+  }catch(e){
+    console.warn('No se pudo inicializar el autocompletado de direcciones de Google Maps', e);
+  }
+}
+function biasAlertaAutocomplete(geo){
+  if(!gmapsAlertaEl || !window.google || !window.google.maps || !geo) return;
+  try{
+    gmapsAlertaEl.locationBias = new google.maps.Circle({ center: { lat: geo.lat, lng: geo.lng }, radius: 50000 });
+  }catch(e){ /* se ignora si el core de maps aún no expone Circle */ }
+}
+function biasAlertaAutocompleteFromDevice(){
+  // intenta usar la ubicación actual del dispositivo (silenciosamente) solo para mejorar
+  // la relevancia de las sugerencias, sin cambiar lo que se muestra en pantalla.
+  getGeo().then(geo => { if(geo) biasAlertaAutocomplete(geo); });
+}
+
+/* ---------- SOS ---------- */
+let sosTipo = null, sosGeo = null;
+document.querySelectorAll('#sosTypeGrid button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('#sosTypeGrid button').forEach(x=>x.classList.remove('sel','sos'));
+    b.classList.add('sel','sos'); sosTipo = b.dataset.v;
+  });
+});
+document.getElementById('btnSOS').addEventListener('click', async ()=>{
+  sosTipo = null; sosGeo = null;
+  document.querySelectorAll('#sosTypeGrid button').forEach(x=>x.classList.remove('sel','sos'));
+  document.getElementById('sos_nota').value = '';
+  document.getElementById('sos_geo_box').textContent = 'Capturando tu ubicación GPS...';
+  toggleContactoPersonalButton();
+  openOverlay('sosOverlay');
+  const geo = await getGeo();
+  sosGeo = geo;
+  document.getElementById('sos_geo_box').textContent = geo
+    ? `📍 Ubicación capturada: ${geo.lat.toFixed(5)}, ${geo.lng.toFixed(5)}`
+    : '⚠️ No se pudo obtener el GPS automáticamente.';
+});
+function toggleContactoPersonalButton(){
+  document.getElementById('wrap_sos_contacto_personal').style.display = getContactoPersonal() ? '' : 'none';
+}
+document.getElementById('btnEnviarSOS').addEventListener('click', async ()=>{
+  if(!sosTipo){ toast('Selecciona el tipo de emergencia', 'err'); return; }
+  await sendSOS(sosTipo, sosGeo, document.getElementById('sos_nota').value, false);
+  closeOverlay('sosOverlay');
+});
+
+function buildSOSMessage(){
+  const operador = getOperadorActual();
+  const unidad = getUnidadActual();
+  const placas = getPlacasActual();
+  const nota = document.getElementById('sos_nota').value;
+  let txt = `🆘 *EMERGENCIA — HERMAR*\n`;
+  txt += `Tipo: ${sosTipo || 'Sin especificar'}\n`;
+  txt += `Operador: ${operador}\nUnidad: ${unidad} (${placas})\n`;
+  txt += `Hora: ${new Date().toLocaleString('es-MX')}\n`;
+  if(sosGeo) txt += `Ubicación: https://maps.google.com/?q=${sosGeo.lat},${sosGeo.lng}\n`;
+  else txt += `Ubicación: sin GPS disponible\n`;
+  if(nota) txt += `Nota: ${nota}`;
+  return txt;
+}
+
+// Envía (o reenvía) el SOS por WhatsApp directo al número de despacho configurado en Ajustes.
+document.getElementById('btnSOSWaDespacho').addEventListener('click', async ()=>{
+  if(!sosTipo){ toast('Selecciona el tipo de emergencia', 'err'); return; }
+  const wa = getWaDespacho();
+  if(!wa){ toast('No hay WhatsApp de despacho configurado — ve a Ajustes', 'err'); return; }
+  const txt = buildSOSMessage();
+  window.open(`https://wa.me/${wa}?text=${encodeURIComponent(txt)}`, '_blank');
+  // también registra el SOS en el servidor si hay conexión, sin bloquear el envío por WhatsApp
+  sendSOS(sosTipo, sosGeo, document.getElementById('sos_nota').value, false).catch(()=>{});
+});
+
+// Abre el selector de contactos de WhatsApp (o el share sheet del sistema) para elegir a quién avisar.
+document.getElementById('btnSOSWaOtro').addEventListener('click', async ()=>{
+  if(!sosTipo){ toast('Selecciona el tipo de emergencia', 'err'); return; }
+  const txt = buildSOSMessage();
+  if(navigator.share){
+    navigator.share({ title: 'Emergencia HERMAR', text: txt }).catch(()=>{});
+  } else {
+    window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
+  }
+  sendSOS(sosTipo, sosGeo, document.getElementById('sos_nota').value, false).catch(()=>{});
+});
+
+// Avisa directo, por WhatsApp, al contacto de emergencia personal configurado en Ajustes.
+document.getElementById('btnSOSWaContacto').addEventListener('click', async ()=>{
+  if(!sosTipo){ toast('Selecciona el tipo de emergencia', 'err'); return; }
+  const contacto = getContactoPersonal();
+  if(!contacto){ toast('No has configurado tu contacto de emergencia — ve a Ajustes', 'err'); return; }
+  const txt = buildSOSMessage();
+  window.open(`https://wa.me/${contacto}?text=${encodeURIComponent(txt)}`, '_blank');
+  sendSOS(sosTipo, sosGeo, document.getElementById('sos_nota').value, false).catch(()=>{});
+});
+
+async function sendSOS(tipo, geo, nota, silencioso){
+  const operador = getOperadorActual();
+  const unidad = getUnidadActual();
+  const payload = {
+    operador, unidad, tipo, geo: geo || null, nota: nota || '',
+    silencioso: !!silencioso, fecha: new Date().toISOString(),
+    contactoPersonal: getContactoPersonal() || null,
+  };
+  try{
+    await postJSON('/api/sos', payload);
+    if(!silencioso) toast('SOS enviado a despacho', 'ok');
+  }catch(e){
+    if(!silencioso) toast('No se pudo contactar al servidor — verifica Ajustes', 'err');
+    // como respaldo, intenta abrir WhatsApp directo si hay número configurado
+    const wa = getWaDespacho();
+    if(wa && !silencioso){
+      let txt = `🆘 *EMERGENCIA HERMAR*\nTipo: ${tipo}\nOperador: ${operador}\nUnidad: ${unidad}`;
+      if(geo) txt += `\nUbicación: https://maps.google.com/?q=${geo.lat},${geo.lng}`;
+      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(txt)}`, '_blank');
+    }
+  }
+}
+
+/* ---------- Check-in periódico de seguridad ---------- */
+function getCheckinState(){ return JSON.parse(localStorage.getItem(LS.checkin) || 'null'); }
+function setCheckinState(state){ localStorage.setItem(LS.checkin, JSON.stringify(state)); }
+const CHECKIN_GRACE_MIN = 15;
+
+function activarCheckin(){
+  const intervaloMin = parseInt(document.getElementById('checkin_intervalo').value, 10);
+  setCheckinState({ activo:true, intervaloMin, ultimoConfirm: new Date().toISOString(), alertaEnviada:false });
+  renderCheckinUI();
+  toast('Check-in activado — cada ' + (intervaloMin/60) + ' h', 'ok');
+}
+function confirmarCheckin(){
+  const state = getCheckinState();
+  const intervaloMin = state ? state.intervaloMin : parseInt(document.getElementById('checkin_intervalo').value, 10);
+  setCheckinState({ activo:true, intervaloMin, ultimoConfirm: new Date().toISOString(), alertaEnviada:false });
+  closeOverlay('checkinOverlay');
+  renderCheckinUI();
+  toast('Check-in confirmado ✅', 'ok');
+}
+function detenerCheckin(){
+  const state = getCheckinState();
+  if(state){ state.activo = false; setCheckinState(state); }
+  renderCheckinUI();
+  toast('Monitoreo de check-in detenido', 'ok');
+}
+function fmtCountdown(ms){
+  const totalMin = Math.max(0, Math.floor(ms/60000));
+  const h = Math.floor(totalMin/60), m = totalMin%60;
+  return h>0 ? `${h}h ${m}m` : `${m}m`;
+}
+function renderCheckinUI(){
+  const state = getCheckinState();
+  const badge = document.getElementById('checkinStatusBadge');
+  const btnActivar = document.getElementById('btnCheckinActivar');
+  const btnConfirmar = document.getElementById('btnCheckinConfirmar');
+  const btnDetener = document.getElementById('btnCheckinDetener');
+  const proxima = document.getElementById('checkin_proxima');
+
+  if(!state || !state.activo){
+    badge.textContent = 'Inactivo';
+    btnActivar.style.display=''; btnConfirmar.style.display='none'; btnDetener.style.display='none';
+    proxima.value = '—';
+    return;
+  }
+  btnActivar.style.display='none'; btnConfirmar.style.display=''; btnDetener.style.display='';
+  const next = new Date(new Date(state.ultimoConfirm).getTime() + state.intervaloMin*60000);
+  proxima.value = next.toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
+  const now = new Date();
+  const msLeft = next - now;
+  if(msLeft > 0){
+    badge.textContent = 'Activo — faltan ' + fmtCountdown(msLeft);
+  } else if(-msLeft < CHECKIN_GRACE_MIN*60000){
+    badge.textContent = '¡Confirma ahora!';
+  } else {
+    badge.textContent = 'Alerta enviada';
+  }
+}
+async function checkCheckinLoop(){
+  const state = getCheckinState();
+  if(!state || !state.activo) return;
+  const next = new Date(new Date(state.ultimoConfirm).getTime() + state.intervaloMin*60000);
+  const now = new Date();
+  const graceMs = CHECKIN_GRACE_MIN*60000;
+  if(now >= next && now < new Date(next.getTime()+graceMs)){
+    if(!document.getElementById('checkinOverlay').classList.contains('show')){
+      openOverlay('checkinOverlay');
+      if(navigator.vibrate) navigator.vibrate([200,100,200]);
+      if('Notification' in window && Notification.permission==='granted'){
+        new Notification('🕒 HERMAR — Check-in de seguridad', {body:'Confirma que todo va bien con tu viaje.'});
+      }
+    }
+  } else if(now >= new Date(next.getTime()+graceMs) && !state.alertaEnviada){
+    state.alertaEnviada = true;
+    state.activo = false;
+    setCheckinState(state);
+    closeOverlay('checkinOverlay');
+    const geo = await getGeo();
+    await sendSOS('Check-in no confirmado', geo, 'El operador no confirmó el check-in periódico de seguridad dentro de los ' + CHECKIN_GRACE_MIN + ' minutos de tolerancia.', false);
+  }
+  renderCheckinUI();
+}
+document.getElementById('btnCheckinActivar').addEventListener('click', activarCheckin);
+document.getElementById('btnCheckinConfirmar').addEventListener('click', confirmarCheckin);
+document.getElementById('btnCheckinConfirmarModal').addEventListener('click', confirmarCheckin);
+document.getElementById('btnCheckinDetener').addEventListener('click', detenerCheckin);
+
+/* ---------- Verificación de retenes recientes ---------- */
+function haversineKm(lat1, lng1, lat2, lng2){
+  const R = 6371;
+  const dLat = (lat2-lat1) * Math.PI/180, dLng = (lng2-lng1) * Math.PI/180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+function timeAgo(iso){
+  const diffMin = Math.round((Date.now() - new Date(iso).getTime())/60000);
+  if(diffMin < 1) return 'hace un momento';
+  if(diffMin < 60) return `hace ${diffMin} min`;
+  return `hace ${Math.round(diffMin/60)} h`;
+}
+async function cargarRetenesRecientes(){
+  const box = document.getElementById('retenesRecientesBox');
+  const list = document.getElementById('retenesRecientesList');
+  box.style.display = 'none';
+  const base = getServerUrl();
+  if(!base) return;
+  try{
+    const res = await fetch(base + '/api/alertas');
+    if(!res.ok) return;
+    const data = await res.json();
+    const arr = Array.isArray(data) ? data : (data.items || []);
+    const now = Date.now();
+    let recientes = arr.filter(a => a.tipo === 'Retén' && (now - new Date(a.fecha).getTime()) <= 24*60*60*1000);
+    if(!recientes.length) return;
+    recientes = recientes.map(a=>{
+      let dist = null;
+      if(alertaGeo && a.geo) dist = haversineKm(alertaGeo.lat, alertaGeo.lng, a.geo.lat, a.geo.lng);
+      return {...a, dist};
+    }).sort((a,b)=> (a.dist!=null && b.dist!=null) ? a.dist-b.dist : new Date(b.fecha)-new Date(a.fecha)).slice(0,5);
+    list.innerHTML = recientes.map(a=>
+      `<div style="margin-top:4px;">🛑 ${timeAgo(a.fecha)}${a.dist!=null?(' · a ~'+a.dist.toFixed(0)+' km'):''}${a.ubicacion?(' · '+a.ubicacion):''} — reportó ${a.quien||'un operador'}</div>`
+    ).join('');
+    box.style.display = '';
+  }catch(e){ /* silencioso: si falla, simplemente no se muestra */ }
+}
+
+
+let holdTimer = null;
+const logo = document.getElementById('logoBadge');
+function startHold(){
+  holdTimer = setTimeout(async ()=>{
+    const geo = await getGeo();
+    document.getElementById('silentFlash').classList.add('flash');
+    setTimeout(()=>document.getElementById('silentFlash').classList.remove('flash'), 200);
+    sendSOS('Emergencia silenciosa', geo, '', true);
+  }, 3000);
+}
+function cancelHold(){ if(holdTimer){ clearTimeout(holdTimer); holdTimer = null; } }
+logo.addEventListener('mousedown', startHold);
+logo.addEventListener('touchstart', startHold, {passive:true});
+['mouseup','mouseleave','touchend','touchcancel'].forEach(ev=>logo.addEventListener(ev, cancelHold));
+
+/* ---------- Ajustes ---------- */
+document.getElementById('cfg_server').value = getServerUrl();
+document.getElementById('cfg_despacho_wa').value = getWaDespacho();
+document.getElementById('cfg_contacto_personal').value = getContactoPersonal();
+document.getElementById('btnSaveCfg').addEventListener('click', ()=>{
+  localStorage.setItem(LS.cfgServer, document.getElementById('cfg_server').value.trim());
+  localStorage.setItem(LS.cfgWaDespacho, document.getElementById('cfg_despacho_wa').value.trim());
+  toast('Configuración guardada', 'ok');
+  pingServer();
+});
+document.getElementById('btnSaveContacto').addEventListener('click', ()=>{
+  localStorage.setItem(LS.cfgContactoPersonal, document.getElementById('cfg_contacto_personal').value.trim());
+  toast('Contacto de emergencia guardado', 'ok');
+  toggleContactoPersonalButton();
+});
+document.getElementById('cfg_gmaps_key').value = getGmapsKey();
+document.getElementById('btnSaveGmapsKey').addEventListener('click', ()=>{
+  localStorage.setItem(LS.cfgGmapsKey, document.getElementById('cfg_gmaps_key').value.trim());
+  toast('API Key guardada — activando autocompletado...', 'ok');
+  loadGoogleMapsAutocomplete();
+});
+document.getElementById('btnAddOperador').addEventListener('click', ()=>{
+  const v = document.getElementById('newOperador').value.trim();
+  if(!v) return;
+  OPERADORES.push(v); localStorage.setItem(LS.operadores, JSON.stringify(OPERADORES));
+  document.getElementById('newOperador').value = '';
+  fillSelectors(); toast('Operador agregado', 'ok');
+});
+document.getElementById('btnAddUnidad').addEventListener('click', ()=>{
+  const v = document.getElementById('newUnidad').value.trim();
+  if(!v) return;
+  const [u, p] = v.split('/').map(s=>s.trim());
+  UNIDADES.push({u: u || v, p: p || ''});
+  localStorage.setItem(LS.unidades, JSON.stringify(UNIDADES));
+  document.getElementById('newUnidad').value = '';
+  fillSelectors(); toast('Unidad agregada', 'ok');
+});
+
+/* ---------- Init ---------- */
+function requestNotifPermission(){
+  if('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+}
+function init(){
+  document.getElementById('f_fecha').value = new Date().toISOString().slice(0,10);
+  fillSelectors();
+  renderChecklist();
+  resizeSigCanvas();
+  pingServer();
+  setInterval(pingServer, 20000);
+  requestNotifPermission();
+  renderCheckinUI();
+  checkCheckinLoop();
+  setInterval(checkCheckinLoop, 30000);
+  loadGoogleMapsAutocomplete();
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+}
+init();
+</script>
+</body>
+</html>

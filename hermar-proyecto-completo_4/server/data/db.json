@@ -1,0 +1,23 @@
+{
+  "sos": [],
+  "alertas": [],
+  "polizas": {},
+  "rutas": [],
+  "operadores": [
+    "Miguel Campero",
+    "Victor Morales",
+    "Aaron Lopez",
+    "Christian Padilla",
+    "Brandon Campero",
+    "Carlos Venegas"
+  ],
+  "unidades": [
+    { "u": "01 · Ram 4000", "p": "06BF3P" },
+    { "u": "02 · S10 Gris", "p": "PR2038B" },
+    { "u": "03 · S10 Blanca", "p": "RA-700-1B" },
+    { "u": "04 · Saveiro", "p": "PU-1715-B" },
+    { "u": "05 · Partner", "p": "RK-8846-B" },
+    { "u": "06 · Tornado", "p": "PJ-0295-B" }
+  ],
+  "seq": 1
+}

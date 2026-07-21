@@ -1,0 +1,18 @@
+{
+  "name": "HERMAR Despacho — Rutas, Emergencias y Pólizas",
+  "short_name": "HERMAR Despacho",
+  "description": "Planeador de rutas, panel de emergencias en vivo, alertas de ruta y pólizas de seguro para despacho de HERMAR.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#16171B",
+  "theme_color": "#16171B",
+  "lang": "es-MX",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

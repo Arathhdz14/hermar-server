@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" id="hermar-mascota">
+  <defs>
+    <clipPath id="roundHead"><circle cx="200" cy="150" r="95"/></clipPath>
+  </defs>
+  <!-- fondo circular negro -->
+  <circle cx="200" cy="200" r="195" fill="#111111"/>
+  <circle cx="200" cy="200" r="195" fill="none" stroke="#FFCC00" stroke-width="6"/>
+
+  <!-- torso / camisa uniforme -->
+  <path d="M110,400 C110,300 140,270 200,270 C260,270 290,300 290,400 Z" fill="#FFCC00"/>
+  <path d="M150,278 L165,400 L180,400 L172,282 Z" fill="#111111"/>
+  <path d="M250,278 L235,400 L220,400 L228,282 Z" fill="#111111"/>
+  <!-- chaleco de seguridad -->
+  <path d="M160,285 C175,300 225,300 240,285 L245,320 C210,335 190,335 155,320 Z" fill="#111111"/>
+  <rect x="172" y="292" width="10" height="34" fill="#FFCC00"/>
+  <rect x="218" y="292" width="10" height="34" fill="#FFCC00"/>
+
+  <!-- cuello -->
+  <rect x="185" y="205" width="30" height="35" fill="#E8B27A"/>
+
+  <!-- cabeza -->
+  <g clip-path="url(#roundHead)">
+    <circle cx="200" cy="150" r="95" fill="#E8B27A"/>
+    <!-- sombra de mejillas -->
+    <circle cx="160" cy="175" r="14" fill="#DA9F63" opacity="0.5"/>
+    <circle cx="240" cy="175" r="14" fill="#DA9F63" opacity="0.5"/>
+  </g>
+
+  <!-- orejas -->
+  <circle cx="105" cy="155" r="14" fill="#E8B27A"/>
+  <circle cx="295" cy="155" r="14" fill="#E8B27A"/>
+
+  <!-- gorra tipo trucker, negra con visera amarilla -->
+  <path d="M108,120 C108,60 292,60 292,120 L292,132 L108,132 Z" fill="#111111"/>
+  <path d="M96,132 C96,120 130,116 200,116 C270,116 304,120 304,132 C304,140 270,138 200,138 C130,138 96,140 96,132 Z" fill="#FFCC00"/>
+  <circle cx="200" cy="90" r="8" fill="#FFCC00"/>
+  <text x="200" y="112" font-family="Oswald, Arial, sans-serif" font-size="16" font-weight="700" fill="#FFCC00" text-anchor="middle">H</text>
+
+  <!-- cejas -->
+  <path d="M155,175 q15,-10 30,0" stroke="#3A2A1A" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M215,175 q15,-10 30,0" stroke="#3A2A1A" stroke-width="5" fill="none" stroke-linecap="round"/>
+
+  <!-- ojos -->
+  <circle cx="170" cy="192" r="7" fill="#111111"/>
+  <circle cx="230" cy="192" r="7" fill="#111111"/>
+  <circle cx="172" cy="190" r="2" fill="#ffffff"/>
+  <circle cx="232" cy="190" r="2" fill="#ffffff"/>
+
+  <!-- nariz -->
+  <path d="M198,200 q4,10 -2,16" stroke="#B9814A" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+  <!-- sonrisa confiada -->
+  <path d="M172,222 q28,22 56,0" stroke="#3A2A1A" stroke-width="5" fill="none" stroke-linecap="round"/>
+
+  <!-- lentes de sol sobre la gorra (detalle) -->
+  <g transform="translate(0,0)" opacity="0.95">
+    <rect x="150" y="180" width="0" height="0"/>
+  </g>
+
+  <!-- volante en las manos -->
+  <circle cx="200" cy="345" r="34" fill="none" stroke="#111111" stroke-width="10"/>
+  <circle cx="200" cy="345" r="8" fill="#111111"/>
+  <line x1="200" y1="311" x2="200" y2="325" stroke="#111111" stroke-width="8"/>
+  <circle cx="150" cy="345" r="16" fill="#E8B27A"/>
+  <circle cx="250" cy="345" r="16" fill="#E8B27A"/>
+
+  <!-- placa/badge HERMAR en el pecho -->
+  <rect x="178" y="262" width="44" height="16" rx="3" fill="#111111"/>
+  <text x="200" y="274" font-family="Oswald, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFCC00" text-anchor="middle">HERMAR</text>
+</svg>
